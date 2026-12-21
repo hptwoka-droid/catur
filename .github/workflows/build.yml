@@ -28,13 +28,17 @@ jobs:
 
       - name: Download Stockfish 19 ARM64
         run: |
+          rm -rf sf_tmp
           mkdir -p sf_tmp src/chess_overlay_android/app/src/main/jniLibs/arm64-v8a
           curl -fL "https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-android-arm64-universal.tar.gz" -o sf_tmp/stockfish.tar.gz
           tar -xzf sf_tmp/stockfish.tar.gz -C sf_tmp
-          SF_BIN=$(find sf_tmp -type f -name "stockfish*" ! -name "*.tar.gz" ! -name "*.txt" ! -name "*.md" | head -n 1)
+          rm -f sf_tmp/stockfish.tar.gz
+          SF_BIN=$(find sf_tmp -type f -size +20M | head -n 1)
           echo "Found Stockfish binary: $SF_BIN"
+          test -n "$SF_BIN"
           cp "$SF_BIN" src/chess_overlay_android/app/src/main/jniLibs/arm64-v8a/libstockfish.so
           chmod +x src/chess_overlay_android/app/src/main/jniLibs/arm64-v8a/libstockfish.so
+          ls -lh src/chess_overlay_android/app/src/main/jniLibs/arm64-v8a/libstockfish.so
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
